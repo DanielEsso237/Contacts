@@ -8,6 +8,7 @@ import ContactsListScreen from '../screens/ContactsListScreen';
 import ContactDetailScreen from '../screens/ContactDetailScreen';
 import ContactFormScreen from '../screens/ContactFormScreen';
 import GroupsScreen from '../screens/GroupsScreen';
+import GroupContactsScreen from '../screens/GroupContactsScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
 import { colors } from '../constants/theme';
 
@@ -34,6 +35,9 @@ function GroupsStack() {
   return (
     <Stack.Navigator screenOptions={screenOptions}>
       <Stack.Screen name="Groups" component={GroupsScreen} options={{ title: 'Groupes' }} />
+      <Stack.Screen name="GroupContacts" component={GroupContactsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="ContactDetail" component={ContactDetailScreen} options={{ title: '' }} />
+      <Stack.Screen name="ContactForm" component={ContactFormScreen} options={{ title: 'Nouveau contact' }} />
     </Stack.Navigator>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, SectionList, ActivityIndicator, StatusBar } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useContacts } from '../context/ContactsContext';
 import ContactCard from '../components/ContactCard';
 import SearchBar from '../components/SearchBar';
@@ -20,12 +21,26 @@ function groupByLetter(contacts) {
 }
 
 export default function ContactsListScreen({ navigation }) {
-  const { filteredContacts, loading, searchQuery, setSearch, fetchContacts, fetchGroups } = useContacts();
+  const {
+    filteredContacts,
+    loading,
+    searchQuery,
+    setSearch,
+    fetchContacts,
+    fetchGroups,
+    setSelectedGroup,
+  } = useContacts();
 
   useEffect(() => {
     fetchContacts();
     fetchGroups();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      setSelectedGroup(null);
+    }, [])
+  );
 
   const sections = searchQuery
     ? [{ title: 'Résultats', data: filteredContacts }]
@@ -75,10 +90,18 @@ export default function ContactsListScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  header: { paddingHorizontal: spacing.md, paddingTop: spacing.lg + 8, paddingBottom: 4 },
+  header: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.lg + 8,
+    paddingBottom: 4,
+  },
   title: { ...typography.h1, color: colors.text },
   count: { ...typography.bodySmall, color: colors.textSecondary, marginTop: 2 },
-  sectionHeader: { backgroundColor: colors.background, paddingHorizontal: spacing.md, paddingVertical: 4 },
+  sectionHeader: {
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
+  },
   sectionTitle: { ...typography.label, color: colors.primary },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
