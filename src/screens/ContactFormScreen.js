@@ -8,6 +8,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useContacts } from '../context/ContactsContext';
 import { supabase } from '../services/supabase';
 import { colors, spacing, typography } from '../constants/theme';
+import * as FileSystem from 'expo-file-system';
 
 const FIELDS = [
   { key: 'first_name', label: 'Prénom',      icon: 'person-outline',          autoCapitalize: 'words' },
@@ -60,21 +61,35 @@ export default function ContactFormScreen({ route, navigation }) {
 
   const uploadAvatar = async (uri) => {
     setUploadingImg(true);
-    try {
-      const ext = uri.split('.').pop();
-      const fileName = `avatars/${Date.now()}.${ext}`;
-      const response = await fetch(uri);
-      const blob = await response.blob();
-      const { error } = await supabase.storage.from('avatars').upload(fileName, blob, { contentType: `image/${ext}` });
+    try{
+      const ext = uri.split('.').pop().toLowerCase();
+      const filename = 'avatar/${Date.now()}.${ext}';
+      const base64 = await FileSystem.readAsStringAsync(uri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      const binaryString = atob(base64);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i=0; i<binaryString.length; i++){
+        bytes[i] = binaryString.charCodeAt(i)
+      }
+
+      const { error } = await supabase.storage
+       .from('avatars')
+       .upload(filename, bytes.buffer, {
+        contentType: 'image/${ext}', 
+        upsert: true,
+       });
       if (error) throw error;
       const { data } = supabase.storage.from('avatars').getPublicUrl(fileName);
-      setForm(f => ({ ...f, avatar_url: data.publicUrl }));
-    } catch (err) {
+      setForm(f => ({ ...f, avatar_url: data.publicUrl}));
+    } catch(err){
       Alert.alert('Erreur upload', err.message);
-    } finally {
+    }finally{
       setUploadingImg(false);
     }
-  };
+
+
+};
 
   const toggleGroup = gid =>
     setSelectedGroups(prev => prev.includes(gid) ? prev.filter(id => id !== gid) : [...prev, gid]);

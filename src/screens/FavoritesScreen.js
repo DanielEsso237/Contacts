@@ -17,7 +17,8 @@ export default function FavoritesScreen({ navigation }) {
         ListEmptyComponent={
           <View style={{ alignItems: 'center', marginTop: 80 }}>
             <Text style={{ color: colors.textSecondary, textAlign: 'center', fontSize: 16 }}>
-              Aucun favori{'\n'}Ouvrez un contact et marquez-le comme favori
+              Aucun favori{'\n'}
+              Ouvrez un contact et appuyez sur ☆
             </Text>
           </View>
         }
